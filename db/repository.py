@@ -209,3 +209,21 @@ def get_vacancy_contacts(vacancy_id):
             "SELECT v.title, v.status, e.name AS employer_name, e.email AS employer_email "
             "FROM vacancies v LEFT JOIN users e ON e.id = v.employer_id "
             "WHERE v.id = %s", (vacancy_id,)).fetchone()
+
+
+def get_all_vacancies_full():
+    # все вакансии любого статуса с названием компании, для модератора
+    with get_connection() as conn:
+        return conn.execute(
+            "SELECT " + VACANCY_FULL + " FROM vacancies v "
+            "LEFT JOIN users u ON u.id = v.employer_id "
+            "ORDER BY v.id DESC").fetchall()
+
+
+def delete_vacancy(vacancy_id):
+    # отклики на вакансию удаляются вместе с ней (ON DELETE CASCADE)
+    # возвращает удалённую вакансию или None, если такой нет
+    with get_connection() as conn:
+        return conn.execute(
+            "DELETE FROM vacancies WHERE id = %s RETURNING id, title",
+            (vacancy_id,)).fetchone()

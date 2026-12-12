@@ -600,6 +600,26 @@ async function cabinetModerator(page) {
   }
   page.appendChild(p);
 
+  const allPanel = panel("Все вакансии");
+  const all = await api("/moderation/all");
+  if (!all.ok || all.data.length === 0) {
+    allPanel.appendChild(el("p", "Вакансий пока нет", "empty"));
+  } else {
+    const list = el("ul", null, "list");
+    for (const v of all.data) {
+      const li = el("li");
+      li.appendChild(el("span", categoryStyle(v.category).icon + " " + v.title + " · " + (v.company || "без компании")));
+      const right = el("span");
+      right.appendChild(badge(VACANCY_STATUS[v.status] || v.status, v.status));
+      right.appendChild(document.createTextNode(" "));
+      right.appendChild(button("Удалить", function () { removeVacancy(v.id, v.title); }, "bad"));
+      li.appendChild(right);
+      list.appendChild(li);
+    }
+    allPanel.appendChild(list);
+  }
+  page.appendChild(allPanel);
+
   const sp = panel("Аналитика");
   const stat = await api("/analytics");
   if (stat.ok) {
@@ -623,6 +643,14 @@ async function cabinetModerator(page) {
     sp.appendChild(document.createTextNode(" "));
   }
   page.appendChild(sp);
+}
+
+async function removeVacancy(id, title) {
+  if (!confirm("Удалить вакансию «" + title + "»? Отклики на неё тоже удалятся.")) return;
+  const r = await api("/moderation/" + id, "DELETE");
+  if (!r.ok) { toast(errorText(r.data), true); return; }
+  toast("Вакансия удалена");
+  showCabinet();
 }
 
 async function decide(id, approve) {

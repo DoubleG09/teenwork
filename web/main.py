@@ -135,6 +135,20 @@ def moderate(vacancy_id: int, body: ModerationDecision, background: BackgroundTa
     return vacancy
 
 
+@app.get("/moderation/all", response_model=list[VacancyFull])
+def get_all_for_moderator(user=Depends(moderator_only)):
+    # все вакансии любого статуса, чтобы модератор мог убрать лишние
+    return repository.get_all_vacancies_full()
+
+
+@app.delete("/moderation/{vacancy_id}")
+def delete_vacancy(vacancy_id: int, user=Depends(moderator_only)):
+    deleted = repository.delete_vacancy(vacancy_id)
+    if deleted is None:
+        raise HTTPException(status_code=404, detail="Вакансия не найдена")
+    return {"detail": "Вакансия удалена"}
+
+
 @app.get("/analytics")
 def analytics(user=Depends(moderator_only)):
     all_vacancies = repository.get_all_vacancies()
