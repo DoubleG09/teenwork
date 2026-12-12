@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TeenWork — первая подработка</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="top">
+    <a class="logo" href="#/">Teen<span>Work</span></a>
+    <nav id="nav"></nav>
+  </header>
+
+  <main id="app"></main>
+
+  <footer>TeenWork — подработка для подростков 14–17 лет</footer>
+
+  <div id="toast" class="hidden"></div>
+
+  <div id="modal" class="modal hidden">
+    <div class="dialog">
+      <button class="close" onclick="closeModal()">×</button>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
