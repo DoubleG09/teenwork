@@ -108,7 +108,12 @@ def update_application(application_id: int, body: ApplicationStatusUpdate,
     application = repository.set_application_status_for_employer(
         application_id, body.status, user["id"])
     if application is None:
-        raise HTTPException(status_code=404, detail="Отклик не найден")
+        # либо отклика нет (или он на чужую вакансию), либо решение уже принято
+        existing = repository.get_application_for_employer(application_id, user["id"])
+        if existing is None:
+            raise HTTPException(status_code=404, detail="Отклик не найден")
+        raise HTTPException(status_code=409,
+                            detail="Решение по этому отклику уже принято")
     # письмо подростку о решении
     background.add_task(notify.notify_application_status, application["id"])
     return application

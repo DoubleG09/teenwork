@@ -167,12 +167,24 @@ def get_applications_for_employer(employer_id):
 
 def set_application_status_for_employer(application_id, status, employer_id):
     # менять статус можно только у откликов на СВОИ вакансии
+    # и только пока решения нет (статус new); иначе вернётся None
     with get_connection() as conn:
         return conn.execute(
             "UPDATE applications AS a SET status = %s FROM vacancies v "
             "WHERE a.id = %s AND a.vacancy_id = v.id AND v.employer_id = %s "
+            "AND a.status = 'new' "
             "RETURNING a.id, a.vacancy_id, a.status",
             (status, application_id, employer_id)).fetchone()
+
+
+def get_application_for_employer(application_id, employer_id):
+    # отклик на вакансию этого работодателя или None
+    with get_connection() as conn:
+        return conn.execute(
+            "SELECT a.id, a.status FROM applications a "
+            "JOIN vacancies v ON v.id = a.vacancy_id "
+            "WHERE a.id = %s AND v.employer_id = %s",
+            (application_id, employer_id)).fetchone()
 
 
 def get_employer_vacancies(employer_id):
