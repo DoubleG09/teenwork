@@ -113,10 +113,13 @@ class LoginRequest(BaseModel):
 class UserOut(BaseModel):
     id: int
     name: str
+    age: int | None = None
     role: str
     email: str | None = None
     email_verified: bool
     company_name: str | None = None
+
+
 class ApplicationRequest(BaseModel):
     # подросток присылает только номер вакансии, остальное сервер знает из аккаунта
     vacancy_id: int
@@ -124,5 +127,7 @@ class ApplicationRequest(BaseModel):
 
 class ApplicationDetail(ApplicationOut):
     vacancy_title: str | None = None
+
+
 class VerifyRequest(BaseModel):
     code: str = Field(pattern=r"^\d{6}$")
